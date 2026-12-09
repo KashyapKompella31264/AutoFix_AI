@@ -28,6 +28,7 @@ from app.agent.tools import (
 from app.config import config
 from app.domain.schemas import TestResult
 from app.sandbox.dependencies import DEPENDENCY_INSPECTION
+from app.sandbox.reports import parse_junit, read_junit_report
 from app.sandbox.symbols import SYMBOL_QUERY
 from app.sandbox.validation import validate_diff, validate_path, validate_pytest_targets
 
@@ -63,6 +64,7 @@ class SandboxRunner:
         self, job_id: UUID | str, workspace_path: Path, test_targets: tuple[str, ...] | None = None
     ) -> None:
         self.job_id = str(job_id)
+        self.job_deadline = time.monotonic() + config.agent.job_timeout
         self.workspace_path = Path(workspace_path).resolve()
         self.container: Container | None = None
         self.base_workspace = "/workspace"
@@ -394,6 +396,11 @@ class SandboxRunner:
     def run_tests(self, target_id: str = "all") -> TestResult:
         if target_id not in ("all", ""):
             raise ValueError("Only the fixed full-suite target is allowed")
+        if self.container is None:
+            raise RuntimeError("Sandbox not initialized")
+        container_id = self.container.id
+        if not container_id:
+            raise RuntimeError("Sandbox container ID unavailable")
         self.assert_tests_unchanged()
         started = time.monotonic()
         report = "/tmp/autofix-" + uuid4().hex + ".xml"
@@ -412,18 +419,14 @@ class SandboxRunner:
                 "--junitxml=" + report,
             ]
         )
-        xml_code, xml = self._exec(["cat", report], timeout=5, max_chars=8 * 1024 * 1024)
-        if xml_code:
-            raise RuntimeError("Test report unavailable: " + output)
-        # Deferred SDK, platform or service import avoids eager cycles.
-        import xml.etree.ElementTree as ET  # noqa: PLC0415
-
-        root = ET.fromstring(xml)
-        suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
-        total = sum(int(s.get("tests", 0)) for s in suites)
-        failures = sum(int(s.get("failures", 0)) for s in suites)
-        errors = sum(int(s.get("errors", 0)) for s in suites)
-        skipped = sum(int(s.get("skipped", 0)) for s in suites)
+        xml = read_junit_report(
+            container_id,
+            report,
+            timeout=config.sandbox.report_retrieval_timeout,
+            attempts=config.sandbox.report_retrieval_max_attempts,
+            job_deadline=getattr(self, "job_deadline", None),
+        )
+        total, failures, errors, skipped = parse_junit(xml)
         self.assert_tests_unchanged()
         passed = max(0, total - failures - errors - skipped)
         return TestResult(

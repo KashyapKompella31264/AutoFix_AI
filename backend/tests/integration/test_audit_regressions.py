@@ -72,7 +72,7 @@ def test_real_list_filters_pagination_and_variant():
     assert client.get("/api/jobs?status=invalid").status_code == 422
 
 
-def test_large_junit_uses_complete_bounded_report(tmp_path):
+def test_large_junit_uses_complete_bounded_report(tmp_path, monkeypatch):
     report = (
         '<testsuites><testsuite tests="1" failures="1" errors="0" skipped="0">'
         '<testcase name="bug"><failure>'
@@ -80,11 +80,20 @@ def test_large_junit_uses_complete_bounded_report(tmp_path):
         + "</failure></testcase></testsuite></testsuites>"
     )
 
+    from app.sandbox import reports
+    from tests.integration.report_helpers import archive_client
+
+    monkeypatch.setattr(
+        reports.docker, "from_env", lambda **kwargs: archive_client(report.encode())
+    )
+
     class Container:
+        id = "unit-container"
+
         def exec_run(self, argv, **kwargs):
             return SimpleNamespace(
-                exit_code=0 if argv[0] == "cat" else 1,
-                output=(report if argv[0] == "cat" else "AssertionError").encode(),
+                exit_code=1,
+                output=b"AssertionError",
             )
 
     runner = SandboxRunner.__new__(SandboxRunner)

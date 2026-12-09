@@ -4,7 +4,8 @@ export function protectedDeployment(): boolean {
 }
 
 export function authConfigured(): boolean {
-  return !!process.env.DEMO_USERNAME && (process.env.DEMO_PASSWORD?.length || 0) >= 32;
+  const minimum = process.env.DEMO_ALLOW_SHORT_PASSWORD === 'true' ? 1 : 32;
+  return !!process.env.DEMO_USERNAME && !!process.env.DEMO_PASSWORD?.trim() && (process.env.DEMO_PASSWORD?.length || 0) >= minimum;
 }
 
 export async function authorized(header: string | null): Promise<boolean> {

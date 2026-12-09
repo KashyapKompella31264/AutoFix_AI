@@ -373,3 +373,14 @@ stable persistence signatures and bounded state machines have local documented
 exceptions. Strict mypy remains enabled. Run the production frontend build from
 normal PowerShell; the restricted assistant shell denies Next worker spawning
 with `spawn EPERM`.
+
+
+JUnit XML uses Docker get_archive with a fixed read-only Python exec fallback for
+archive-inaccessible tmpfs mounts, never the general command-killing watchdog.
+REPORT_RETRIEVAL_TIMEOUT_SECONDS (default 30, maximum 120) is one shared retrieval
+budget across REPORT_RETRIEVAL_MAX_ATTEMPTS (default/maximum 3), capped by the
+remaining job deadline. Only transient transport/daemon failures are retried.
+Missing, malformed or unsafe reports fail as infrastructure errors; pytest and
+patch generation are never repeated to retrieve a report. Tar/XML are parsed in
+memory with an 8 MiB report cap; links, other paths, DTDs and entities are rejected.
+Restart the backend to load changes. Existing environment files need no edits.

@@ -113,3 +113,15 @@ test('oversized body cannot reach the laptop', async () => {
   const response = await proxyBackend(request('jobs/fixtures/off-by-one', {method:'POST', body:'x'.repeat(16385)}), ['jobs','fixtures','off-by-one']);
   assert.equal(response.status, 413);
 });
+
+
+test('short demo password requires explicit opt-in and never permits empty password', async () => {
+  configure(); process.env.DEMO_PASSWORD = 'unit123';
+  delete process.env.DEMO_ALLOW_SHORT_PASSWORD;
+  assert.equal(auth.authConfigured(), false);
+  process.env.DEMO_ALLOW_SHORT_PASSWORD = 'true';
+  assert.equal(await auth.authorized('Basic ' + Buffer.from('demo:unit123').toString('base64')), true);
+  assert.equal(await auth.authorized('Basic ' + Buffer.from('demo:wrong').toString('base64')), false);
+  process.env.DEMO_PASSWORD = '';
+  assert.equal(auth.authConfigured(), false);
+});

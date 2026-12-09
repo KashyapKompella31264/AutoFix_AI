@@ -43,6 +43,13 @@ class SandboxConfig(BaseSettings):
         default=120, validation_alias="TEST_TIMEOUT_SECONDS", description="Test timeout in seconds"
     )
 
+    report_retrieval_timeout: float = Field(
+        default=30, ge=1, le=120, validation_alias="REPORT_RETRIEVAL_TIMEOUT_SECONDS"
+    )
+    report_retrieval_max_attempts: int = Field(
+        default=3, ge=1, le=3, validation_alias="REPORT_RETRIEVAL_MAX_ATTEMPTS"
+    )
+
     model_config = SettingsConfigDict(env_prefix="SANDBOX_")
 
 
@@ -161,6 +168,17 @@ class AppConfig(BaseSettings):
         return self.cors_origins or [self.frontend_origin]
 
     def validate_deployment(self) -> None:
+        # A root slash denotes the same origin; other paths remain invalid.
+        def normalize(origin: str) -> str:
+            parsed = urlsplit(origin)
+            return (
+                origin[:-1]
+                if parsed.path == "/" and not parsed.query and not parsed.fragment
+                else origin
+            )
+
+        self.cors_origins = [normalize(origin) for origin in self.cors_origins]
+        self.frontend_origin = normalize(self.frontend_origin)
 
         for origin in self.allowed_origins():
             parsed = urlsplit(origin)
@@ -183,8 +201,14 @@ class AppConfig(BaseSettings):
                 raise ValueError(
                     "Deployment requires DEMO_MODE, a 32+ character API_AUTH_TOKEN and CORS_ORIGINS"
                 )
-            if any(not o.startswith("https://") for o in self.cors_origins):
-                raise ValueError("Deployment CORS origins must use HTTPS")
+            for origin in self.cors_origins:
+                parsed = urlsplit(origin)
+                if parsed.scheme != "https" and parsed.hostname not in {
+                    "localhost",
+                    "127.0.0.1",
+                    "::1",
+                }:
+                    raise ValueError("External deployment CORS origins must use HTTPS")
             if (
                 self.agent.max_concurrent_jobs != 1
                 or self.agent.max_repair_attempts > MVP_MAX_ATTEMPTS

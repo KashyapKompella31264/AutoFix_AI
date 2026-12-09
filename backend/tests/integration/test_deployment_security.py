@@ -315,3 +315,33 @@ def test_gitignore_excludes_deployment_secrets_and_runtime_outputs(tmp_path):
         capture_output=True,
     )
     assert example.returncode == 1
+
+
+@pytest.mark.parametrize(
+    "local", ["http://localhost:3000/", "http://127.0.0.1:3000", "http://[::1]:3000"]
+)
+def test_deployment_keeps_vercel_and_explicit_loopback_origins(local):
+    settings = config.model_copy(deep=True)
+    settings.deployment_mode = settings.demo_mode = True
+    settings.api_auth_token = TOKEN
+    settings.cors_origins = [ORIGIN, local]
+    settings.validate_deployment()
+    assert settings.allowed_origins() == [ORIGIN, local.rstrip("/")]
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "http://example.com",
+        "http://localhost.evil.example:3000",
+        "http://localhost:3000/path",
+        "https://*.vercel.app",
+    ],
+)
+def test_deployment_still_rejects_external_http_paths_and_wildcards(origin):
+    settings = config.model_copy(deep=True)
+    settings.deployment_mode = settings.demo_mode = True
+    settings.api_auth_token = TOKEN
+    settings.cors_origins = [ORIGIN, origin]
+    with pytest.raises(ValueError):
+        settings.validate_deployment()

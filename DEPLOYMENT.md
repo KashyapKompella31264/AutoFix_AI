@@ -276,3 +276,22 @@ Ctrl+C in the tunnel window removes public reachability immediately. Ctrl+C in t
 demo backend window requests graceful worker shutdown. Do not reset Docker or remove
 images/volumes. Do not expose Docker's daemon on TCP. Free-tier provider quotas and
 laptop availability remain external limits; this setup does not add a paid service.
+
+
+## Development origins and optional short demo login
+
+The allowlist can contain BOTH `https://auto-fix-ai-mocha.vercel.app` and
+`http://localhost:3000`. Root trailing slashes are normalized automatically; other
+paths, wildcards and external HTTP origins remain rejected. HTTP is permitted
+only for explicit localhost/127.0.0.1/::1 development origins, not general hosts.
+The existing deployment settings file can retain its localhost root slash.
+
+The login is server-configured, not hardcoded. To deliberately use a short demo
+password, set `DEMO_ALLOW_SHORT_PASSWORD=true` alongside `DEMO_USERNAME` and
+`DEMO_PASSWORD` in the Vercel server environment, then redeploy the frontend.
+Without that opt-in, the existing 32-character minimum remains enforced.
+The separate backend API token always retains its strong-token requirement.
+Local login values are stored only in ignored `frontend/.env.local`; they do not
+update Vercel's environment automatically. Do not commit that file or use
+NEXT_PUBLIC_ for credentials. Local authentication remains opt-in through the
+existing DEPLOYMENT_MODE flag; Vercel always requires authentication.

@@ -105,14 +105,21 @@ def test_manifest_uses_the_pinned_bugsinpy_selector():
     assert "11c5f1eea954a42132cfd06bf257766a7963e0fd" in task["test_selection_source"]
 
 
-def test_configured_test_scope_does_not_collect_entire_repository(tmp_path):
+def test_configured_test_scope_does_not_collect_entire_repository(tmp_path, monkeypatch):
     calls = []
     xml = b'<testsuites><testsuite tests="1" failures="0" errors="0" skipped="0"/></testsuites>'
 
+    from app.sandbox import reports
+    from tests.integration.report_helpers import archive_client
+
+    monkeypatch.setattr(reports.docker, "from_env", lambda **kwargs: archive_client(xml))
+
     class Container:
+        id = "unit-container"
+
         def exec_run(self, argv, **kwargs):
             calls.append(argv)
-            return SimpleNamespace(exit_code=0, output=xml if argv[0] == "cat" else b"1 passed")
+            return SimpleNamespace(exit_code=0, output=b"1 passed")
 
     runner = SandboxRunner.__new__(SandboxRunner)
     runner.container = Container()

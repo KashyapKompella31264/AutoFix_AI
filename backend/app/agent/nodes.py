@@ -118,6 +118,7 @@ def prepare_node(state: AgentState) -> AgentState:
         if targets
         else SandboxRunner(state["job_id"], workspace)
     )
+    runner.job_deadline = state["_runtime"]["started"] + config.agent.job_timeout
     state["_runtime"]["runner"] = runner
     if not runner.start():
         raise RuntimeError("Sandbox image unavailable")
