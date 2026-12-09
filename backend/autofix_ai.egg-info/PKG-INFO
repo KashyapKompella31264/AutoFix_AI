@@ -1,0 +1,91 @@
+Metadata-Version: 2.4
+Name: autofix-ai
+Version: 0.1.0
+Summary: Autonomous Python software repair agent
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.115.0
+Requires-Dist: uvicorn[standard]>=0.32.0
+Requires-Dist: pydantic>=2.10.0
+Requires-Dist: pydantic-settings>=2.6.0
+Requires-Dist: httpx>=0.28.0
+Requires-Dist: langgraph>=0.2.0
+Requires-Dist: langchain-google-genai>=2.0.0
+Requires-Dist: mlflow<4.0.0,>=3.0.0
+Requires-Dist: databricks-sdk>=0.30.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: gitpython>=3.1.0
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: tree-sitter>=0.23.0
+Requires-Dist: tree-sitter-python>=0.23.0
+Requires-Dist: docker>=7.0.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.3.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.24.0; extra == "dev"
+Requires-Dist: pytest-mock>=3.14.0; extra == "dev"
+Requires-Dist: ruff>=0.7.0; extra == "dev"
+Requires-Dist: mypy>=1.13.0; extra == "dev"
+
+# AutoFix AI Backend
+
+FastAPI + LangGraph autonomous Python repair agent.
+
+## Quick Start
+
+```bash
+cd backend
+cp .env.example .env
+# Edit .env with your API keys
+
+# Install dependencies
+pip install -e .[dev]
+
+# Build sandbox image
+docker build -t autofix-tools:latest -f ../sandbox/Dockerfile.tools ../sandbox
+
+# Run preflight checks
+python scripts/preflight.py
+
+# Start server
+uvicorn app.main:app --reload --port 8000
+```
+
+## API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/health` | System readiness |
+| POST | `/api/jobs` | Create repair job |
+| GET | `/api/jobs` | List jobs |
+| GET | `/api/jobs/{id}` | Get job details |
+| GET | `/api/jobs/{id}/events` | SSE event stream |
+| POST | `/api/jobs/{id}/cancel` | Cancel job |
+| GET | `/api/jobs/{id}/patch` | Download patch |
+| GET | `/api/benchmarks/tasks` | List benchmark tasks |
+| POST | `/api/benchmarks/runs` | Start benchmark campaign |
+
+## Scripts
+
+- `scripts/preflight.py` - System checks
+- `scripts/test_mlflow.py` - Databricks MLflow connectivity
+- `scripts/smoke_test_gemini.py` - Gemini API test
+- `scripts/run_benchmark.py` - Run benchmark campaign
+
+## Testing
+
+```bash
+pytest
+pytest tests/unit/
+pytest tests/integration/
+```
+
+## Environment Variables
+
+See `.env.example` for all options.
+
+Key variables:
+- `GEMINI_API_KEY` - Required for agent
+- `GEMINI_MODEL` - Model to use (default: gemini-1.5-flash)
+- `DATABRICKS_HOST` - Databricks workspace URL
+- `DATABRICKS_TOKEN` - PAT with mlflow scope
+- `MLFLOW_EXPERIMENT_ID` - Numeric experiment ID

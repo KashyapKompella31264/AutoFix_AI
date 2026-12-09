@@ -1,0 +1,100 @@
+{
+  "schema_version": 2,
+  "task_id": "youtube-dl:2",
+  "status": "passed",
+  "fingerprint": "04950efb65f5368a3feb7cb298d1a453275d9d708807d1af621499060d889d59",
+  "test_targets": [
+    "test/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats"
+  ],
+  "buggy_failed": true,
+  "fixed_passed": true,
+  "image_id": "sha256:5b2696b615df3a79234592704081002cfe8166cfaae440efdcb60e763f682a17",
+  "runs": [
+    {
+      "ref": "84f085d4bdb66ee025fb337bcd571eab7469da97",
+      "status": "completed",
+      "stage": "execute_selected_tests",
+      "revision": "buggy",
+      "independent_test_hashes": {
+        "test/test_InfoExtractor.py": "a9078e7547b5c5c596dc0473eba42906341c27ec83bd82bae45658d6fbdbaf08"
+      },
+      "image_id": "sha256:5b2696b615df3a79234592704081002cfe8166cfaae440efdcb60e763f682a17",
+      "python_version": "Python 3.11.18",
+      "result": {
+        "exit_code": 1,
+        "duration_ms": 24186,
+        "targets": [
+          "test/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats"
+        ],
+        "passed": 0,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failure_snippets": [
+          "============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-8.3.0, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /workspace\nplugins: cov-5.0.0\ncollecting ... collected 1 item\n\ntest/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats FAILED [100%]\n\n=================================== FAILURES ===================================\n___________________ TestInfoExtractor.test_parse_mpd_formats ___________________\ntest/test_InfoExtractor.py:668: in test_parse_mpd_formats\n    expect_value(self, formats, expected_formats, None)\ntest/helper.py:137: in expect_value\n    self.assertEqual(\nE   AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None\n=============================== warnings summary ===============================\nyoutube_dl/extractor/pandatv.py:39\n  /workspace/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n    if error_code is not 0:\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n---- generated xml file: /tmp/autofix-50cc12b00e074c96957dc1b7f1a58238.xml -----\n=========================== short test summary info ============================\nFAILED test/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats\n======================== 1 failed, 1 warning in 23.34s =========================\n"
+        ],
+        "meaningful_pass": false
+      }
+    },
+    {
+      "ref": "9d6ac71c27b1dfb662c795ef598dbfd0286682da",
+      "status": "completed",
+      "stage": "execute_selected_tests",
+      "revision": "fixed",
+      "independent_test_hashes": {
+        "test/test_InfoExtractor.py": "a9078e7547b5c5c596dc0473eba42906341c27ec83bd82bae45658d6fbdbaf08"
+      },
+      "image_id": "sha256:5b2696b615df3a79234592704081002cfe8166cfaae440efdcb60e763f682a17",
+      "python_version": "Python 3.11.18",
+      "result": {
+        "exit_code": 0,
+        "duration_ms": 17061,
+        "targets": [
+          "test/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats"
+        ],
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "failure_snippets": [],
+        "meaningful_pass": true
+      }
+    }
+  ],
+  "reports": [
+    {
+      "exit_code": 1,
+      "duration_ms": 24186,
+      "targets": [
+        "test/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failure_snippets": [
+        "============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-8.3.0, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /workspace\nplugins: cov-5.0.0\ncollecting ... collected 1 item\n\ntest/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats FAILED [100%]\n\n=================================== FAILURES ===================================\n___________________ TestInfoExtractor.test_parse_mpd_formats ___________________\ntest/test_InfoExtractor.py:668: in test_parse_mpd_formats\n    expect_value(self, formats, expected_formats, None)\ntest/helper.py:137: in expect_value\n    self.assertEqual(\nE   AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None\n=============================== warnings summary ===============================\nyoutube_dl/extractor/pandatv.py:39\n  /workspace/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n    if error_code is not 0:\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n---- generated xml file: /tmp/autofix-50cc12b00e074c96957dc1b7f1a58238.xml -----\n=========================== short test summary info ============================\nFAILED test/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats\n======================== 1 failed, 1 warning in 23.34s =========================\n"
+      ],
+      "meaningful_pass": false
+    },
+    {
+      "exit_code": 0,
+      "duration_ms": 17061,
+      "targets": [
+        "test/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failure_snippets": [],
+      "meaningful_pass": true
+    }
+  ],
+  "errors": [],
+  "updated_at": "2026-12-09T05:19:32.703366+00:00",
+  "active_run": null,
+  "independent_test_hashes": {
+    "test/test_InfoExtractor.py": "a9078e7547b5c5c596dc0473eba42906341c27ec83bd82bae45658d6fbdbaf08"
+  }
+}

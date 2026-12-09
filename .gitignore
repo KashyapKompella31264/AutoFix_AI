@@ -1,0 +1,70 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+out/
+build/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Data & artifacts (ignored per design)
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+
+# Docker
+.docker/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# MLflow
+mlruns/
+
+# Temporary
+tmp/
+temp/
+*.tmp
+# Deployment secrets and local generated state
+.env.*
+!.env.example
+*.key
+*.pfx
+*.p12
+credentials*.json
+.vercel/
+mlartifacts/
+artifacts/
+workspaces/
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm

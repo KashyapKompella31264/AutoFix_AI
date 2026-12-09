@@ -1,0 +1,32 @@
+# AutoFix AI - Tool Execution Sandbox Image
+# Built with: docker build -t autofix-tools:latest -f sandbox/Dockerfile.tools sandbox/
+
+FROM python:3.11-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    ripgrep \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+RUN useradd -m -u 1000 -s /bin/bash sandbox
+
+# Install Python packages for tool execution
+RUN pip install --no-cache-dir \
+    tree-sitter==0.23.0 \
+    tree-sitter-python==0.23.0 \
+    pytest==8.3.0 \
+    pytest-cov==5.0.0
+
+# Set up workspace
+WORKDIR /workspace
+RUN chown -R sandbox:sandbox /workspace
+
+# Switch to non-root user
+USER sandbox
+
+# Default command (keeps container running)
+CMD ["sleep", "infinity"]

@@ -1,0 +1,6 @@
+{
+  "dataset": "BugsInPy",
+  "dataset_revision": null,
+  "tasks": [],
+  "note": "Held-out evaluation set awaits independently calibrated pinned tasks; development tasks must not be reused here."
+}

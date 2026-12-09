@@ -1,0 +1,66 @@
+[project]
+name = "autofix-ai"
+version = "0.1.0"
+description = "Autonomous Python software repair agent"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.28.0",
+    "langgraph>=0.2.0",
+    "langchain-google-genai>=2.0.0",
+    "mlflow>=3.0.0,<4.0.0",
+    "databricks-sdk>=0.30.0",
+    "python-dotenv>=1.0.0",
+    "gitpython>=3.1.0",
+    "pyyaml>=6.0",
+    "tree-sitter>=0.23.0",
+    "tree-sitter-python>=0.23.0",
+    "docker>=7.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-mock>=3.14.0",
+    "ruff>=0.7.0",
+    "mypy>=1.13.0",
+    "types-docker>=7.0.0",
+    "types-PyYAML>=6.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["tests/fixtures", "data", ".venv", "*.egg-info"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "PL", "RUF", "SIM", "T20"]
+ignore = ["S101", "S106", "S311", "B018"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+strict = true
+
+
+# CLI output and numeric test expectations are intentional interfaces.
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["T201"]
+"tests/**/*.py" = ["PLR2004", "PLC0415"]
+"conftest.py" = ["PLC0415"]

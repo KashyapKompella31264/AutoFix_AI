@@ -1,0 +1,28 @@
+{
+  "dataset": "BugsInPy",
+  "dataset_revision": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+  "tasks": [
+    {
+      "task_id": "youtube-dl:2",
+      "repo_url": "https://github.com/ytdl-org/youtube-dl",
+      "buggy_sha": "84f085d4bdb66ee025fb337bcd571eab7469da97",
+      "issue_text": "A curated extraction test fails in the pinned buggy youtube-dl snapshot. Inspect repository evidence and the failing permitted tests.",
+      "issue_source": "BugsInPy youtube-dl bug 2 metadata; no reference patch supplied to the agent.",
+      "profile_id": "pytest",
+      "ready": true,
+      "fixed_sha": "9d6ac71c27b1dfb662c795ef598dbfd0286682da",
+      "independent_test_files": [
+        "test/test_InfoExtractor.py"
+      ],
+      "python_version": "3.7.0",
+      "test_targets": [
+        "test/test_InfoExtractor.py::TestInfoExtractor::test_parse_mpd_formats"
+      ],
+      "development_test_targets": [
+        "test/test_InfoExtractor.py"
+      ],
+      "test_selection_source": "https://github.com/soarsmu/BugsInPy/blob/11c5f1eea954a42132cfd06bf257766a7963e0fd/projects/youtube-dl/bugs/2/run_test.sh"
+    }
+  ],
+  "metadata_source": "https://github.com/soarsmu/BugsInPy/tree/11c5f1eea954a42132cfd06bf257766a7963e0fd/projects/youtube-dl/bugs/2"
+}
