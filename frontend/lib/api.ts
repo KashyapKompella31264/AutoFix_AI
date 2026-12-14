@@ -38,6 +38,7 @@ export interface JobSummary {
 }
 
 export interface JobDetail {
+  observability?: import("@/components/JobMetrics").Observability;
   id: string;
   mode: string;
   repo: string | null;

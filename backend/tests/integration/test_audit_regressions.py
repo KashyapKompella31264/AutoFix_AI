@@ -436,7 +436,7 @@ def test_export_retry_reuses_remote_run_and_recorded_trace(monkeypatch):
         json.dumps({"run_id": "existing-run", "trace_ids": ["existing-trace"]})
     )
     client = MagicMock()
-    client.get_run.return_value.data.metrics = {"attempts": 0}
+    client.get_run.return_value.data.metrics = {"latency_ms": 10}
     client.get_trace.return_value.data.spans = ["recorded span"]
     tracker = SimpleNamespace(initialize=lambda: True, client=client)
     monkeypatch.setattr(mlflow_client, "MLflowTracker", lambda: tracker)
@@ -449,10 +449,6 @@ def test_export_retry_reuses_remote_run_and_recorded_trace(monkeypatch):
     assert client.log_batch.call_args.kwargs["synchronous"] is True
     assert {m.key: m.value for m in client.log_batch.call_args.kwargs["metrics"]} == {
         "latency_ms": 10.0,
-        "attempts": 0.0,
-        "tool_calls": 0.0,
-        "llm_calls": 0.0,
-        "development_tests_passed": 0.0,
     }
     client.log_metric.assert_not_called()
 
@@ -478,6 +474,7 @@ def test_patch_transfer_uses_tmpfs_exec_instead_of_docker_archive(tmp_path):
 
     runner = SandboxRunner.__new__(SandboxRunner)
     runner.workspace_path = tmp_path
+    (tmp_path / "example.py").write_text("VALUE = 1\n")
     runner.frozen_tests = {}
     archive = MagicMock(side_effect=AssertionError("Archive API cannot write read-only rootfs"))
     runner.container = SimpleNamespace(put_archive=archive)

@@ -9,6 +9,7 @@ import re
 import time
 from collections.abc import Callable
 from contextlib import AbstractContextManager
+from pathlib import PurePosixPath
 from typing import Any
 from uuid import UUID
 
@@ -189,7 +190,15 @@ def dispatch_navigation(  # noqa: PLR0913, PLR0917
                     and isinstance(value, dict)
                     and (value.get("symbols") or value.get("source"))
                 ):
-                    state["ast_localized"] = True
+                    path = PurePosixPath(value.get("path") or args.get("path", ""))
+                    is_test = (
+                        any(part in ("test", "tests") for part in path.parts)
+                        or path.name.startswith("test_")
+                        or path.name.endswith("_test.py")
+                        or path.name == "conftest.py"
+                    )
+                    if path.suffix == ".py" and not is_test:
+                        state["ast_localized"] = True
             except Exception as error:
                 reply = {
                     "ok": False,

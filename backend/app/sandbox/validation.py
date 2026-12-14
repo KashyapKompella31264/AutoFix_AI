@@ -63,7 +63,37 @@ def validate_path(path: str, base: Path) -> Path | None:
 
 
 # Bounded controller cases are covered by integration tests.
-def validate_diff(diff: str) -> tuple[bool, str | None]:  # noqa: PLR0911, PLR0912
+def patch_headers(diff: str) -> tuple[int, list[str]]:
+    """Return one unambiguous Git strip level and matching repository paths."""
+    lines = diff.splitlines()
+    paths = []
+    levels = set()
+    for index, line in enumerate(lines):
+        if not line.startswith(("--- ", "+++ ")):
+            continue
+        if line.startswith("+++ "):
+            if index == 0 or not lines[index - 1].startswith("--- "):
+                raise ValueError("Orphaned patch header")
+            continue
+        if index + 1 >= len(lines) or not lines[index + 1].startswith("+++ "):
+            raise ValueError("Missing paired patch header")
+        old = line[4:].split("\t", 1)[0].strip()
+        new = lines[index + 1][4:].split("\t", 1)[0].strip()
+        if old.startswith("a/") and new.startswith("b/"):
+            level = 1
+            old, new = old[2:], new[2:]
+        else:
+            level = 0
+        if old != new:
+            raise ValueError("Patch must modify the same existing source path")
+        levels.add(level)
+        paths.append(old)
+    if not paths or len(levels) != 1:
+        raise ValueError("Patch headers must use one consistent prefix format")
+    return levels.pop(), paths
+
+
+def validate_diff(diff: str) -> tuple[bool, str | None]:  # noqa: PLR0911
     """Validate a unified diff for safety."""
     if not diff or not diff.strip():
         return False, "Empty diff"
@@ -91,39 +121,35 @@ def validate_diff(diff: str) -> tuple[bool, str | None]:  # noqa: PLR0911, PLR09
     if not (lines[0].startswith("--- ") and lines[1].startswith("+++ ")):
         return False, "Missing diff header"
 
-    # Check each file header
-    for line in lines:
-        if line.startswith("--- ") or line.startswith("+++ "):
-            path = line[4:].split("\t")[0].strip()
-            # Remove a/ b/ prefixes
-            if path.startswith(("a/", "b/")):
-                path = path[2:]
+    try:
+        _, paths = patch_headers(diff)
+    except ValueError as error:
+        return False, str(error)
+    for path in paths:
+        # Reject absolute paths
+        if path.startswith("/"):
+            return False, f"Absolute path in diff: {path}"
 
-            # Reject absolute paths
-            if path.startswith("/"):
-                return False, f"Absolute path in diff: {path}"
+        # Reject test file modifications
+        if (
+            any(part in ("test", "tests") for part in PurePosixPath(path).parts)
+            or Path(path).name.startswith("test_")
+            or Path(path).name.endswith("_test.py")
+            or Path(path).name == "conftest.py"
+        ):
+            return False, f"Test file modification not allowed: {path}"
 
-            # Reject test file modifications
-            if (
-                path.startswith("tests/")
-                or "/tests/" in path
-                or Path(path).name.startswith("test_")
-                or Path(path).name.endswith("_test.py")
-                or Path(path).name == "conftest.py"
-            ):
-                return False, f"Test file modification not allowed: {path}"
+        if (
+            ".." in path.split("/")
+            or "\\" in path
+            or ":" in path
+            or any(x.startswith(".") for x in path.split("/"))
+            or not path.endswith(".py")
+        ):
+            return False, "Unsafe or protected source path"
 
-            if (
-                ".." in path.split("/")
-                or "\\" in path
-                or ":" in path
-                or any(x.startswith(".") for x in path.split("/"))
-                or not path.endswith(".py")
-            ):
-                return False, "Unsafe or protected source path"
-
-            # Reject binary files (no newline at end)
-            # This is a heuristic - real check would need file inspection
+        # Reject binary files (no newline at end)
+        # This is a heuristic - real check would need file inspection
 
     # Check for suspicious patterns
     suspicious = [

@@ -17,6 +17,7 @@ from app.config import config
 from app.db.connection import transaction
 from app.db.repository import emit_event
 from app.domain.schemas import EventType, JobDetail
+from app.observability.metrics import repair_metrics
 from app.observability.redaction import redact_patch
 
 
@@ -176,14 +177,7 @@ def upload(directory: Path) -> int:  # noqa: PLR0912, PLR0915
         persist_status(job_id, directory, status)
         with transaction() as conn:
             conn.execute("UPDATE jobs SET mlflow_run_id=? WHERE id=?", (run_id, job_id))
-        metrics = {
-            "latency_ms": report["elapsed_ms"],
-            "attempts": report.get("attempt_count") or 0,
-            "tool_calls": report.get("tool_call_count") or 0,
-            "llm_calls": report.get("llm_call_count") or 0,
-            "development_tests_passed": int(report.get("outcome") == "tests_passed"),
-        }
-        metrics.update(report.get("token_usage") or {})
+        metrics = repair_metrics(report)
         client.log_batch(
             run_id,
             metrics=[
@@ -193,7 +187,9 @@ def upload(directory: Path) -> int:  # noqa: PLR0912, PLR0915
             params=[Param(key, str(report.get(key, "unknown"))) for key in ("model", "variant")],
             synchronous=True,
         )
-        assert client.get_run(run_id).data.metrics["attempts"] == metrics["attempts"]
+        remote_metrics = client.get_run(run_id).data.metrics
+        if any(remote_metrics.get(key) != value for key, value in metrics.items()):
+            raise RuntimeError("Remote metric readback does not match the recorded measurements")
         status["metrics"] = "synced"
         client.log_artifact(run_id, str(directory / "test-report.json"), "reports")
         for candidate in directory.glob("attempt-*-candidate.diff"):

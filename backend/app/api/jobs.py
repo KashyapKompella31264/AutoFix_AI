@@ -25,6 +25,7 @@ from app.db.repository import (
 )
 from app.domain.schemas import EventType, JobCreate, JobDetail, JobOutcome, JobStatus, JobSummary
 from app.jobs.queue import get_job_queue
+from app.observability.metrics import job_observability
 from app.repository.github import resolve_issue
 from app.repository.manager import RepositoryManager
 from app.security import demo_admission
@@ -149,6 +150,7 @@ async def get_job_endpoint(job_id: UUID) -> JobDetail:
     job = get_job(job_id)
     if not job:
         raise HTTPException(404, "Job not found")
+    job.observability = job_observability(job)
     return job
 
 

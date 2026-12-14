@@ -178,6 +178,7 @@ class JobDetail(BaseModel):
     finished_at: datetime | None
     cancel_requested: bool = False
     mlflow_run_id: str | None = None
+    observability: dict[str, Any] = Field(default_factory=dict)
 
 
 class SSEEvent(BaseModel):

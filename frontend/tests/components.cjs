@@ -58,3 +58,12 @@ test('CSV uses supplied measured rows and preserves zero measurements', () => {
 test('naive backend UTC dates match explicit UTC event timestamps', () => {
   assert.equal(utils.formatDate('2026-12-09T04:34:09'), utils.formatDate('2026-12-09T04:34:09Z'));
 });
+
+
+const {JobMetrics} = load('components/JobMetrics.tsx', {'@/lib/utils': utils});
+test('repair metrics show measured zero and unknown separately, with actual cloud status', () => {
+  const html = renderToStaticMarkup(React.createElement(JobMetrics,{data:{metrics:{attempts:0,total_tokens:42},source:'recorded_report',export_status:'failed',run_id:'abc',run_url:'https://workspace.example/run'}}));
+  assert.match(html,/Reported total tokens/); assert.match(html,/>42</);
+  assert.match(html,/>0</); assert.match(html,/Unavailable/);
+  assert.match(html,/Cloud export: failed/); assert.match(html,/Databricks MLflow/);
+});

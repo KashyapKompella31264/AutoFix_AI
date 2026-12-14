@@ -130,6 +130,7 @@ def test_configured_test_scope_does_not_collect_entire_repository(tmp_path, monk
     assert result.meaningful_pass and result.targets == [TARGET]
     assert TARGET in calls[0] and "." not in calls[0]
     assert "addopts=" in calls[0]
+    assert "--showlocals" in calls[0]
     with pytest.raises(ValueError):
         runner.run_tests("test/test_download.py")
 

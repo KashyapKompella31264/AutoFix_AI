@@ -14,18 +14,21 @@ def spent_tokens(state: AgentState) -> int:
 
 
 def preserve_patch_reserve(state: AgentState) -> bool:
-    recent = state.get("_runtime", {}).get("last_model_usage", {})
-    projected = max(int(recent.get("total_tokens", 0)), DEFAULT_OUTPUT_CAP) + INPUT_SAFETY_MARGIN
-    return spent_tokens(state) + projected + PATCH_TOKEN_RESERVE > MAX_TOKEN_BUDGET
+    return _output_budget(state, "investigate")[2] < MINIMUM_OUTPUT_ALLOWANCE
 
 
-def output_allowance(state: AgentState, phase: str) -> int:
+def _output_budget(state: AgentState, phase: str) -> tuple[int, int, int]:
     recent = state.get("_runtime", {}).get("last_model_usage", {})
     # The last output is now part of the next input history too.
     input_forecast = max(int(recent.get("total_tokens", 0)), DEFAULT_OUTPUT_CAP)
     reserve = PATCH_TOKEN_RESERVE if phase in ("plan", "investigate") else 0
     remaining = MAX_TOKEN_BUDGET - spent_tokens(state)
     allowed = min(DEFAULT_OUTPUT_CAP, remaining - reserve - input_forecast - INPUT_SAFETY_MARGIN)
+    return remaining, input_forecast, allowed
+
+
+def output_allowance(state: AgentState, phase: str) -> int:
+    remaining, input_forecast, allowed = _output_budget(state, phase)
     if allowed < MINIMUM_OUTPUT_ALLOWANCE:
         raise RuntimeError("Insufficient token allowance before model request; reserve preserved")
     state.setdefault("token_budget", {}).update(

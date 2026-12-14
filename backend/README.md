@@ -26,7 +26,7 @@ uvicorn app.main:app --reload --port 8000
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/health` | System readiness |
+| GET | `/api/health` | Authenticated component readiness |
 | POST | `/api/jobs` | Create repair job |
 | GET | `/api/jobs` | List jobs |
 | GET | `/api/jobs/{id}` | Get job details |
@@ -57,7 +57,7 @@ See `.env.example` for all options.
 
 Key variables:
 - `GEMINI_API_KEY` - Required for agent
-- `GEMINI_MODEL` - Model to use (default: gemini-1.5-flash)
+- `GEMINI_MODEL` - Use the existing configured model; verified deployment uses gemini-flash-lite-latest
 - `DATABRICKS_HOST` - Databricks workspace URL
 - `DATABRICKS_TOKEN` - PAT with mlflow scope
 - `MLFLOW_EXPERIMENT_ID` - Numeric experiment ID
@@ -384,3 +384,47 @@ Missing, malformed or unsafe reports fail as infrastructure errors; pytest and
 patch generation are never repeated to retrieve a report. Tar/XML are parsed in
 memory with an 8 MiB report cap; links, other paths, DTDs and entities are rejected.
 Restart the backend to load changes. Existing environment files need no edits.
+
+
+## Reproduce the tested Windows backend environment
+
+Use Python 3.11 in a fresh venv. From backend/: 
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock-windows-py311.txt
+.\.venv\Scripts\python.exe -m pip install -e . --no-deps
+.\.venv\Scripts\python.exe -m pip check
+```
+Do not overwrite an existing active venv. This lock records tested runtime and
+development packages; Docker tool dependencies remain pinned in its Dockerfile.
+A fresh installation has not been performed over the user's working environment.
+
+## Read back recorded MLflow metrics without another repair
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_repair_metrics.py --settings ..\.env.deployment.local --job-id <existing-job-uuid>
+```
+The default is cloud read-only. `--backfill` adds only missing metrics derived
+from that job's existing report to its existing run. It refuses mismatched values;
+it does not create runs, call Gemini, replay tools or change repair outcomes.
+Job API observability exposes local measurements and the correct live/main
+experiment link without making a cloud request on every dashboard poll.
+# Real GitHub repair verification
+
+Run a single calibrated Variant D repair from a normal local PowerShell shell:
+
+```powershell
+Set-Location 'D:\AutoFix_AI Project\backend'
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_github_repair.py --task-id youtube-dl:2
+```
+
+Docker Desktop must be running. This operator-only CLI uses the production queue,
+agent, real Gemini, Docker and independent evaluator, with unchanged budgets.
+Each invocation creates a separate `data/repository-verification/<uuid>` database
+and artifact/workspace directories; it exposes no HTTP listener and refuses demo
+or deployment mode. It does not change the deployed fixture-only policy. The
+printed evidence includes baseline/final tests, frozen test hashes, actual tool
+calls and remote MLflow readback. A finished unresolved benchmark exits nonzero.
+Only a verified patch passing both regression and independent evaluation is a
+successful repair. The target source and tests must never be manually patched.
+

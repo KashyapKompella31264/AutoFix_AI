@@ -1,3 +1,5 @@
+> Historical design proposal. Current implemented scope, Databricks integration, baseline-first workflow and release checks are documented in [MVP1_RELEASE.md](MVP1_RELEASE.md).
+
 # AutoFix AI — System Design
 **Version:** 1.0 | **Date:** 8 December 2026 | **Status:** Approved scope / proposed implementation  
 **Owner:** Kompella Kashyap | **Audience:** Developer and Claude Code implementation agent

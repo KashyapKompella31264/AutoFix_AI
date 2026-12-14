@@ -431,15 +431,22 @@ def test_duplicate_excerpt_references_real_prior_result_and_answers_both_calls(
 
 
 @pytest.mark.parametrize("localized", [True, False])
-def test_real_graph_reserves_patch_tokens_after_draining_tools(monkeypatch, tmp_path, localized):
+@pytest.mark.parametrize("spent,recent", [(21000, 20000), (16994, 5817)])
+def test_real_graph_reserves_patch_tokens_after_draining_tools(
+    monkeypatch, tmp_path, localized, spent, recent
+):
     first = (
         tc("ast", "get_function", path="unit.py", symbol="example")
         if localized
         else tc("read", "read_file", path="unit.py")
     )
     usage = [
-        {"input_tokens": 900, "output_tokens": 100, "total_tokens": 1000},
-        {"input_tokens": 19800, "output_tokens": 200, "total_tokens": 20000},
+        {
+            "input_tokens": spent - recent - 100,
+            "output_tokens": 100,
+            "total_tokens": spent - recent,
+        },
+        {"input_tokens": recent - 200, "output_tokens": 200, "total_tokens": recent},
         {"input_tokens": 4500, "output_tokens": 500, "total_tokens": 5000},
     ]
     run = run_case(
@@ -449,8 +456,8 @@ def test_real_graph_reserves_patch_tokens_after_draining_tools(monkeypatch, tmp_
     stop = state["token_budget"]["investigation_stop"]
     assert stop == {
         "reason": "patch_token_reserve",
-        "spent": 21000,
-        "remaining": 29000,
+        "spent": spent,
+        "remaining": 50000 - spent,
         "patch_reserve": 25000,
     }
     assert not run.audit[-1]["pending"]
@@ -458,7 +465,7 @@ def test_real_graph_reserves_patch_tokens_after_draining_tools(monkeypatch, tmp_
         validate_history(state["messages"])
         assert run.error is None and state["outcome"] == "tests_passed"
         assert state["ast_localized"] and state["investigation_rounds"] == 1
-        assert state["token_usage"]["total_tokens"] == 26000
+        assert state["token_usage"]["total_tokens"] == spent + 5000
         assert len(run.requests) == 3
         assert run.bindings[-1][1] == {"tool_choice": "apply_patch"}
         assert [x["phase"] for x in state["llm_usage"]] == ["plan", "investigate", "generate_patch"]
@@ -495,3 +502,31 @@ def test_real_graph_delivers_new_feedback_once_without_baseline_or_patch_copy(
         for m in retry
     )
     validate_history(retry)
+
+
+@pytest.mark.parametrize("path", ["test/example.py", "pkg/tests/helper.py", "test_unit.py"])
+def test_real_graph_test_ast_does_not_satisfy_source_localization(monkeypatch, tmp_path, path):
+    run = run_case(
+        monkeypatch,
+        tmp_path,
+        [tc("test-ast", "get_function", path=path, symbol="example")],
+        exhaust_investigation=True,
+    )
+    assert "without grounded localization" in str(run.error)
+    state = run.error.repair_state
+    assert not state.get("ast_localized") and state["attempt_count"] == 0
+    assert not run.audit[-1]["pending"]
+
+
+def test_real_graph_test_and_implementation_ast_batch_is_drained(monkeypatch, tmp_path):
+    run = run_case(
+        monkeypatch,
+        tmp_path,
+        [
+            tc("test-ast", "get_function", path="test_unit.py", symbol="example"),
+            tc("source-ast", "get_function", path="unit.py", symbol="example"),
+        ],
+    )
+    assert run.error is None and run.final["ast_localized"]
+    assert run.final["outcome"] == "tests_passed"
+    assert not run.audit[-1]["pending"]

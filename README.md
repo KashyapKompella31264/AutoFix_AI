@@ -103,8 +103,8 @@ autofix-ai/
 | Profile ID | Framework | Use Case |
 |------------|-----------|----------|
 | `pytest` | pytest | Most Python projects |
-| `unittest` | unittest | Standard library tests |
-| `custom` | Custom script | `python -m pytest` or similar |
+| `unittest` | — | Deferred; not accepted by the current API |
+| `custom` | — | Unsupported; arbitrary commands are disabled |
 
 ## Benchmark Variants (A–D)
 
@@ -119,7 +119,8 @@ autofix-ai/
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/health` | System readiness |
+| GET | `/healthz` | Public liveness only |
+| GET | `/api/health` | Authenticated component readiness |
 | POST | `/api/jobs` | Create repair job |
 | GET | `/api/jobs` | List jobs |
 | GET | `/api/jobs/{id}` | Job details |
@@ -133,10 +134,10 @@ autofix-ai/
 ## Dashboard Pages
 
 - **Overview** — Live infrastructure health and recent jobs
-- **New Repair** — Submit GitHub repo + issue + test profile
+- **New Repair** — Trusted fixture in demo mode; supported public GitHub input in local live mode
 - **Job Detail** — Live SSE timeline, tool calls, test results, diff viewer
 - **Benchmark Lab** — Select tasks + variants, run campaigns
-- **Experiments** — Paired variant metrics, MLflow links, CSV export
+- **Experiments** — Repair metrics and Databricks links in demo mode; recorded benchmark comparisons in local mode
 
 ## Safety & Isolation
 
@@ -160,7 +161,7 @@ autofix-ai/
 ## MLflow Tracking (Databricks Free Edition)
 
 - Metrics: latency, tokens, tool calls, attempts, resolution
-- Parameters: model, variant, task, budget, prompt version
+- Parameters: model and variant; the recorded report also includes job ID, experiment ID and token allocation decisions
 - Artifacts: sanitized patches, evaluation reports
 - Traces: controller phases, LLM calls, tool calls, test phases
 - **SQLite outbox** — durable local queue, retries on network errors
@@ -190,9 +191,9 @@ cd frontend && npm run lint
 - **Single job** — 8 GB RAM limits to 1 concurrent container
 - **Python only** — no Java/JS/TS support
 
-## License
+## Release notes
 
-MIT — see LICENSE file
+See [MVP1 release and acceptance checklist](MVP1_RELEASE.md) for verified scope, pinned Windows dependencies and remaining limitations.
 
 ## Verified implementation status (9 December 2026)
 
@@ -212,3 +213,12 @@ are read only. Only the controlled pytest profile is supported currently.
 For the private Vercel + Windows laptop MVP, follow [DEPLOYMENT.md](DEPLOYMENT.md).
 It uses authenticated fixture-only demo mode, server-only backend credentials,
 polling for Cloudflare Quick Tunnel, and a mandatory pre-tunnel security gate.
+
+
+## Finding repair metrics
+
+Open a job to see recorded token counts, duration, attempts, model/tool requests,
+baseline and final test counts, export status, and a direct Databricks run link.
+The Experiments route displays fixture repair metrics in demo mode instead of
+calling disabled benchmark APIs. Local measurements remain visible if cloud
+export fails; unavailable values are never displayed as measured zeros.

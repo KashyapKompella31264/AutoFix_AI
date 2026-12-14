@@ -6,6 +6,7 @@ import { ArrowLeft, Download, RotateCcw, X } from 'lucide-react';
 import Link from 'next/link';
 import { fetchJob, createEventSource, downloadPatch, fetchDeployment, cancelJob } from '@/lib/api';
 import { mergeEvents, providerMessage } from '@/lib/progress';
+import { JobMetrics } from '@/components/JobMetrics';
 import { Timeline } from '@/components/Timeline';
 import { DiffViewer } from '@/components/DiffViewer';
 import { TestReport } from '@/components/TestReport';
@@ -233,6 +234,8 @@ export default function JobDetailPage() {
           )}
         </div>
       </div>
+
+      <JobMetrics data={job.observability} />
 
       {/* Attempts & Test Results */}
       {job.attempts && job.attempts.length > 0 && (
